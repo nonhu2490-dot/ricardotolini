@@ -1,0 +1,112 @@
+/**
+ * Dirty Dozen Adversarial Security Rules Specification Tests
+ * Verifies invariants documented in security_spec.md against firestore.rules.
+ */
+export const dirtyDozenCases = [
+  {
+    name: '1. Unauthenticated Draft Read',
+    collection: 'properties',
+    operation: 'get',
+    payload: { status: 'rascunho' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Unauthenticated List Scraping without published filter',
+    collection: 'properties',
+    operation: 'list',
+    payload: { query: 'all' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Lead PII Exfiltration',
+    collection: 'leads',
+    operation: 'list',
+    payload: {},
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Shadow Field Injection on Lead',
+    collection: 'leads',
+    operation: 'create',
+    payload: {
+      id: 'lead-1',
+      nome: 'Teste',
+      telefone: '19999999999',
+      interesse: 'comprar',
+      consentimentoLgpd: true,
+      status: 'novo',
+      isAdmin: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Consent Bypass on Lead',
+    collection: 'leads',
+    operation: 'create',
+    payload: {
+      id: 'lead-2',
+      nome: 'Teste',
+      telefone: '19999999999',
+      interesse: 'comprar',
+      consentimentoLgpd: false,
+      status: 'novo',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Pre-Qualified Lead Status Spoof',
+    collection: 'leads',
+    operation: 'create',
+    payload: {
+      id: 'lead-3',
+      nome: 'Teste',
+      telefone: '19999999999',
+      interesse: 'comprar',
+      consentimentoLgpd: true,
+      status: 'convertido',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Unverified Admin Email Spoof',
+    collection: 'properties',
+    operation: 'create',
+    auth: { email: 'jonasweb2rj@gmail.com', email_verified: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Self-Privilege Escalation on /admins',
+    collection: 'admins',
+    operation: 'create',
+    auth: { uid: 'attacker', email_verified: true },
+    payload: { uid: 'attacker', email: 'attacker@x.com', role: 'administrador' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. ID Poisoning Attack',
+    collection: 'properties',
+    operation: 'create',
+    docId: 'invalid$id!with/slashes',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Client Timestamp Forgery',
+    collection: 'properties',
+    operation: 'create',
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Immutable Owner Mutation',
+    collection: 'properties',
+    operation: 'update',
+    payload: { ownerId: 'different-uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Audit Log Tampering',
+    collection: 'auditLogs',
+    operation: 'delete',
+    expected: 'PERMISSION_DENIED',
+  },
+];

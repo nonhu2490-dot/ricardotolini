@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "BrokerConfig": {
+      "title": "BrokerConfig",
+      "description": "Public broker identity, light theme settings, watermark configuration, hero media, and optional analytics IDs.",
+      "type": "object",
+      "properties": {
+        "nomeCorretor": { "type": "string", "maxLength": 120 },
+        "nomeComercial": { "type": "string", "maxLength": 160 },
+        "creci": { "type": "string", "maxLength": 40 },
+        "telefonePublico": { "type": "string", "maxLength": 40 },
+        "whatsappConfirmado": { "type": "boolean" },
+        "whatsappNumero": { "type": "string", "maxLength": 30 },
+        "emailPublico": { "type": "string", "maxLength": 120 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "instagramHandle": { "type": "string", "maxLength": 80 },
+        "cidadeRegioes": { "type": "string", "maxLength": 240 },
+        "bio": { "type": "string", "maxLength": 4000 },
+        "textoInstitucional": { "type": "string", "maxLength": 2000 },
+        "dominio": { "type": "string", "maxLength": 200 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "logoTemTransparencia": { "type": "boolean" },
+        "fotoCorretorUrl": { "type": "string", "maxLength": 1000 },
+        "assinaturaUrl": { "type": "string", "maxLength": 1000 },
+        "faviconUrl": { "type": "string", "maxLength": 1000 },
+        "heroVideoDesktopUrl": { "type": "string", "maxLength": 1000 },
+        "heroVideoMobileUrl": { "type": "string", "maxLength": 1000 },
+        "heroPosterUrl": { "type": "string", "maxLength": 1000 },
+        "tema": { "type": "string", "maxLength": 60 },
+        "temaCustom": { "type": "object" },
+        "marcaDagua": { "type": "object" },
+        "integracoes": { "type": "object" },
+        "diferenciais": { "type": "array" },
+        "depoimentos": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nomeCorretor", "nomeComercial", "whatsappConfirmado", "tema", "updatedAt"]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Real estate property listing managed by the broker admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "codigo": { "type": "string", "maxLength": 40 },
+        "titulo": { "type": "string", "maxLength": 200 },
+        "finalidade": { "type": "string", "enum": ["venda", "aluguel", "temporada"] },
+        "tipo": { "type": "string", "enum": ["casa", "apartamento", "cobertura", "terreno", "comercial", "rural"] },
+        "preco": { "type": "number" },
+        "sobConsulta": { "type": "boolean" },
+        "cidade": { "type": "string", "maxLength": 120 },
+        "bairro": { "type": "string", "maxLength": 120 },
+        "enderecoPublico": { "type": "string", "maxLength": 240 },
+        "exibirMapa": { "type": "boolean" },
+        "areaConstruida": { "type": "number" },
+        "areaTotal": { "type": "number" },
+        "quartos": { "type": "number" },
+        "suites": { "type": "number" },
+        "banheiros": { "type": "number" },
+        "vagas": { "type": "number" },
+        "condominio": { "type": "number" },
+        "iptu": { "type": "number" },
+        "descricao": { "type": "string", "maxLength": 10000 },
+        "diferenciais": { "type": "array" },
+        "status": { "type": "string", "enum": ["rascunho", "publicado", "oculto"] },
+        "destaque": { "type": "boolean" },
+        "ordem": { "type": "number" },
+        "aplicarMarcaDagua": { "type": "boolean" },
+        "fotos": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "videoDuracao": { "type": "number" },
+        "plantas": { "type": "array" },
+        "tourTipo": { "type": "string", "enum": ["nenhum", "fotografico", "360", "3d"] },
+        "tour360Url": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "titulo", "finalidade", "tipo", "status", "destaque", "ordem", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Development": {
+      "title": "Development",
+      "description": "Real estate development / project with repeatable typologies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "nome": { "type": "string", "maxLength": 200 },
+        "construtora": { "type": "string", "maxLength": 160 },
+        "cidade": { "type": "string", "maxLength": 120 },
+        "bairro": { "type": "string", "maxLength": 120 },
+        "statusObra": { "type": "string", "enum": ["lancamento", "em_obras", "pronto"] },
+        "entregaPrevista": { "type": "string", "maxLength": 60 },
+        "precoAPartir": { "type": "number" },
+        "sobConsulta": { "type": "boolean" },
+        "descricao": { "type": "string", "maxLength": 10000 },
+        "diferenciais": { "type": "array" },
+        "tipologias": { "type": "array" },
+        "status": { "type": "string", "enum": ["rascunho", "publicado", "oculto"] },
+        "destaque": { "type": "boolean" },
+        "ordem": { "type": "number" },
+        "aplicarMarcaDagua": { "type": "boolean" },
+        "fotos": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "videoDuracao": { "type": "number" },
+        "plantas": { "type": "array" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "nome", "statusObra", "status", "destaque", "ordem", "ownerId", "createdAt", "updatedAt"]
+    },
+    "LandingPage": {
+      "title": "LandingPage",
+      "description": "Commercial offer landing page linked to a published property or development.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "titulo": { "type": "string", "maxLength": 200 },
+        "subtitulo": { "type": "string", "maxLength": 400 },
+        "ctaTexto": { "type": "string", "maxLength": 80 },
+        "referenciaTipo": { "type": "string", "enum": ["imovel", "empreendimento"] },
+        "referenciaId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["rascunho", "publicado", "oculto"] },
+        "acessos": { "type": "number" },
+        "leadsCount": { "type": "number" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "titulo", "referenciaTipo", "referenciaId", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Private customer inquiry captured from public forms or landing pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nome": { "type": "string", "maxLength": 120 },
+        "telefone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mensagem": { "type": "string", "maxLength": 2000 },
+        "interesse": { "type": "string", "enum": ["comprar", "alugar", "vender", "investir", "visita", "empreendimento", "informacoes"] },
+        "referenciaTipo": { "type": "string", "maxLength": 40 },
+        "referenciaId": { "type": "string", "maxLength": 128 },
+        "referenciaTitulo": { "type": "string", "maxLength": 200 },
+        "origem": { "type": "string", "maxLength": 200 },
+        "utmSource": { "type": "string", "maxLength": 120 },
+        "utmMedium": { "type": "string", "maxLength": 120 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "consentimentoLgpd": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["novo", "em_atendimento", "agendado", "convertido", "perdido"] },
+        "observacoes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nome", "telefone", "interesse", "consentimentoLgpd", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin user record for Firestore RBAC verification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["administrador", "corretor", "editor"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative activity audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "acao": { "type": "string", "maxLength": 80 },
+        "entidade": { "type": "string", "maxLength": 60 },
+        "entidadeId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "acao", "entidade", "actorEmail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BrokerConfig" },
+      "description": "Public broker configuration document (settings/main)."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Real estate property listings; public read restricted to status == 'publicado'."
+    },
+    "/developments/{developmentId}": {
+      "schema": { "$ref": "#/entities/Development" },
+      "description": "Real estate developments; public read restricted to status == 'publicado'."
+    },
+    "/landingPages/{landingId}": {
+      "schema": { "$ref": "#/entities/LandingPage" },
+      "description": "Commercial landing pages; public read restricted to status == 'publicado'."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Private lead submissions; public create with LGPD consent, admin-only read/update/delete."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role allowlist."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log."
+    }
+  }
+}

@@ -1,0 +1,462 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable Hardened Primitives
+    // ------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'jonasweb2rj@gmail.com'
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isOptionalStringList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || (data[key][0] is string && data[key][0].size() <= 200))
+      );
+    }
+
+    function isOptionalMapList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || data[key][0] is map)
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // ------------------------------------------------------------------
+    function isValidBrokerConfig(data) {
+      return data.keys().hasAll([
+          'nomeCorretor', 'nomeComercial', 'whatsappConfirmado', 'tema', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'nomeCorretor', 'nomeComercial', 'creci', 'telefonePublico',
+          'whatsappConfirmado', 'whatsappNumero', 'emailPublico',
+          'instagramUrl', 'instagramHandle', 'cidadeRegioes', 'bio',
+          'textoInstitucional', 'dominio', 'logoUrl', 'logoTemTransparencia',
+          'fotoCorretorUrl', 'assinaturaUrl', 'faviconUrl',
+          'heroVideoDesktopUrl', 'heroVideoMobileUrl', 'heroPosterUrl',
+          'tema', 'temaCustom', 'marcaDagua', 'integracoes',
+          'diferenciais', 'depoimentos', 'updatedAt'
+        ]) &&
+        data.nomeCorretor is string && data.nomeCorretor.size() >= 1 && data.nomeCorretor.size() <= 120 &&
+        data.nomeComercial is string && data.nomeComercial.size() >= 1 && data.nomeComercial.size() <= 160 &&
+        data.whatsappConfirmado is bool &&
+        data.tema is string && data.tema.size() >= 1 && data.tema.size() <= 60 &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'creci', 40) &&
+        isOptionalString(data, 'telefonePublico', 40) &&
+        isOptionalString(data, 'whatsappNumero', 30) &&
+        isOptionalString(data, 'emailPublico', 120) &&
+        isOptionalString(data, 'instagramUrl', 300) &&
+        isOptionalString(data, 'instagramHandle', 80) &&
+        isOptionalString(data, 'cidadeRegioes', 240) &&
+        isOptionalString(data, 'bio', 4000) &&
+        isOptionalString(data, 'textoInstitucional', 2000) &&
+        isOptionalString(data, 'dominio', 200) &&
+        isOptionalString(data, 'logoUrl', 1000) &&
+        isOptionalBool(data, 'logoTemTransparencia') &&
+        isOptionalString(data, 'fotoCorretorUrl', 1000) &&
+        isOptionalString(data, 'assinaturaUrl', 1000) &&
+        isOptionalString(data, 'faviconUrl', 1000) &&
+        isOptionalString(data, 'heroVideoDesktopUrl', 1000) &&
+        isOptionalString(data, 'heroVideoMobileUrl', 1000) &&
+        isOptionalString(data, 'heroPosterUrl', 1000) &&
+        (!('temaCustom' in data) || data.temaCustom is map) &&
+        (!('marcaDagua' in data) || data.marcaDagua is map) &&
+        (!('integracoes' in data) || data.integracoes is map) &&
+        isOptionalMapList(data, 'diferenciais', 20) &&
+        isOptionalMapList(data, 'depoimentos', 20);
+    }
+
+    function isValidProperty(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'titulo', 'finalidade', 'tipo', 'status',
+          'destaque', 'ordem', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'codigo', 'titulo', 'finalidade', 'tipo', 'preco',
+          'sobConsulta', 'cidade', 'bairro', 'enderecoPublico', 'exibirMapa',
+          'areaConstruida', 'areaTotal', 'quartos', 'suites', 'banheiros',
+          'vagas', 'condominio', 'iptu', 'descricao', 'diferenciais',
+          'status', 'destaque', 'ordem', 'aplicarMarcaDagua', 'fotos',
+          'videoUrl', 'videoDuracao', 'plantas', 'tourTipo', 'tour360Url',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 200 &&
+        data.finalidade in ['venda', 'aluguel', 'temporada'] &&
+        data.tipo in ['casa', 'apartamento', 'cobertura', 'terreno', 'comercial', 'rural'] &&
+        data.status in ['rascunho', 'publicado', 'oculto'] &&
+        data.destaque is bool &&
+        data.ordem is number &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'codigo', 40) &&
+        isOptionalNumber(data, 'preco') &&
+        isOptionalBool(data, 'sobConsulta') &&
+        isOptionalString(data, 'cidade', 120) &&
+        isOptionalString(data, 'bairro', 120) &&
+        isOptionalString(data, 'enderecoPublico', 240) &&
+        isOptionalBool(data, 'exibirMapa') &&
+        isOptionalNumber(data, 'areaConstruida') &&
+        isOptionalNumber(data, 'areaTotal') &&
+        isOptionalNumber(data, 'quartos') &&
+        isOptionalNumber(data, 'suites') &&
+        isOptionalNumber(data, 'banheiros') &&
+        isOptionalNumber(data, 'vagas') &&
+        isOptionalNumber(data, 'condominio') &&
+        isOptionalNumber(data, 'iptu') &&
+        isOptionalString(data, 'descricao', 10000) &&
+        isOptionalStringList(data, 'diferenciais', 30) &&
+        isOptionalBool(data, 'aplicarMarcaDagua') &&
+        isOptionalMapList(data, 'fotos', 60) &&
+        isOptionalString(data, 'videoUrl', 1000) &&
+        isOptionalNumber(data, 'videoDuracao') &&
+        isOptionalMapList(data, 'plantas', 20) &&
+        (!('tourTipo' in data) || data.tourTipo in ['nenhum', 'fotografico', '360', '3d']) &&
+        isOptionalString(data, 'tour360Url', 1000);
+    }
+
+    function isValidDevelopment(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'nome', 'statusObra', 'status',
+          'destaque', 'ordem', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'nome', 'construtora', 'cidade', 'bairro',
+          'statusObra', 'entregaPrevista', 'precoAPartir', 'sobConsulta',
+          'descricao', 'diferenciais', 'tipologias', 'status', 'destaque',
+          'ordem', 'aplicarMarcaDagua', 'fotos', 'videoUrl', 'videoDuracao',
+          'plantas', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 200 &&
+        data.statusObra in ['lancamento', 'em_obras', 'pronto'] &&
+        data.status in ['rascunho', 'publicado', 'oculto'] &&
+        data.destaque is bool &&
+        data.ordem is number &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'construtora', 160) &&
+        isOptionalString(data, 'cidade', 120) &&
+        isOptionalString(data, 'bairro', 120) &&
+        isOptionalString(data, 'entregaPrevista', 60) &&
+        isOptionalNumber(data, 'precoAPartir') &&
+        isOptionalBool(data, 'sobConsulta') &&
+        isOptionalString(data, 'descricao', 10000) &&
+        isOptionalStringList(data, 'diferenciais', 30) &&
+        isOptionalMapList(data, 'tipologias', 30) &&
+        isOptionalBool(data, 'aplicarMarcaDagua') &&
+        isOptionalMapList(data, 'fotos', 60) &&
+        isOptionalString(data, 'videoUrl', 1000) &&
+        isOptionalNumber(data, 'videoDuracao') &&
+        isOptionalMapList(data, 'plantas', 20);
+    }
+
+    function isValidLandingPage(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'titulo', 'referenciaTipo', 'referenciaId',
+          'status', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'titulo', 'subtitulo', 'ctaTexto',
+          'referenciaTipo', 'referenciaId', 'status', 'acessos',
+          'leadsCount', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 200 &&
+        data.referenciaTipo in ['imovel', 'empreendimento'] &&
+        isValidId(data.referenciaId) &&
+        data.status in ['rascunho', 'publicado', 'oculto'] &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        isOptionalString(data, 'subtitulo', 400) &&
+        isOptionalString(data, 'ctaTexto', 80) &&
+        isOptionalNumber(data, 'acessos') &&
+        isOptionalNumber(data, 'leadsCount');
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'id', 'nome', 'telefone', 'interesse', 'consentimentoLgpd', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'nome', 'telefone', 'email', 'mensagem', 'interesse',
+          'referenciaTipo', 'referenciaId', 'referenciaTitulo', 'origem',
+          'utmSource', 'utmMedium', 'utmCampaign', 'consentimentoLgpd',
+          'status', 'observacoes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.nome is string && data.nome.size() >= 2 && data.nome.size() <= 120 &&
+        data.telefone is string && data.telefone.size() >= 6 && data.telefone.size() <= 40 &&
+        data.interesse in ['comprar', 'alugar', 'vender', 'investir', 'visita', 'empreendimento', 'informacoes'] &&
+        data.consentimentoLgpd is bool &&
+        data.status in ['novo', 'em_atendimento', 'agendado', 'convertido', 'perdido'] &&
+        data.createdAt is timestamp &&
+        isOptionalString(data, 'email', 160) &&
+        isOptionalString(data, 'mensagem', 2000) &&
+        isOptionalString(data, 'referenciaTipo', 40) &&
+        isOptionalString(data, 'referenciaId', 128) &&
+        isOptionalString(data, 'referenciaTitulo', 200) &&
+        isOptionalString(data, 'origem', 200) &&
+        isOptionalString(data, 'utmSource', 120) &&
+        isOptionalString(data, 'utmMedium', 120) &&
+        isOptionalString(data, 'utmCampaign', 120) &&
+        isOptionalString(data, 'observacoes', 2000) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role in ['administrador', 'corretor', 'editor'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'acao', 'entidade', 'actorEmail', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'acao', 'entidade', 'entidadeId', 'actorEmail', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.acao is string && data.acao.size() >= 1 && data.acao.size() <= 80 &&
+        data.entidade is string && data.entidade.size() >= 1 && data.entidade.size() <= 60 &&
+        isOptionalString(data, 'entidadeId', 128) &&
+        data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160 &&
+        data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Collection Match Blocks
+    // ------------------------------------------------------------------
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Broker Public Configuration (settings/main)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'main' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        isValidBrokerConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        isValidBrokerConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'nomeCorretor', 'nomeComercial', 'creci', 'telefonePublico',
+          'whatsappConfirmado', 'whatsappNumero', 'emailPublico',
+          'instagramUrl', 'instagramHandle', 'cidadeRegioes', 'bio',
+          'textoInstitucional', 'dominio', 'logoUrl', 'logoTemTransparencia',
+          'fotoCorretorUrl', 'assinaturaUrl', 'faviconUrl',
+          'heroVideoDesktopUrl', 'heroVideoMobileUrl', 'heroPosterUrl',
+          'tema', 'temaCustom', 'marcaDagua', 'integracoes',
+          'diferenciais', 'depoimentos', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // Properties
+    match /properties/{propertyId} {
+      allow get: if isValidId(propertyId) && (existing().status == 'publicado' || isAdmin());
+      allow list: if existing().status == 'publicado' || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        incoming().id == propertyId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(propertyId) &&
+        isValidProperty(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'codigo', 'titulo', 'finalidade', 'tipo', 'preco',
+          'sobConsulta', 'cidade', 'bairro', 'enderecoPublico', 'exibirMapa',
+          'areaConstruida', 'areaTotal', 'quartos', 'suites', 'banheiros',
+          'vagas', 'condominio', 'iptu', 'descricao', 'diferenciais',
+          'status', 'destaque', 'ordem', 'aplicarMarcaDagua', 'fotos',
+          'videoUrl', 'videoDuracao', 'plantas', 'tourTipo', 'tour360Url',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isAdmin() && isValidId(propertyId);
+    }
+
+    // Developments
+    match /developments/{developmentId} {
+      allow get: if isValidId(developmentId) && (existing().status == 'publicado' || isAdmin());
+      allow list: if existing().status == 'publicado' || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(developmentId) &&
+        isValidDevelopment(incoming()) &&
+        incoming().id == developmentId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(developmentId) &&
+        isValidDevelopment(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'nome', 'construtora', 'cidade', 'bairro',
+          'statusObra', 'entregaPrevista', 'precoAPartir', 'sobConsulta',
+          'descricao', 'diferenciais', 'tipologias', 'status', 'destaque',
+          'ordem', 'aplicarMarcaDagua', 'fotos', 'videoUrl', 'videoDuracao',
+          'plantas', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isAdmin() && isValidId(developmentId);
+    }
+
+    // Commercial Landing Pages
+    match /landingPages/{landingId} {
+      allow get: if isValidId(landingId) && (existing().status == 'publicado' || isAdmin());
+      allow list: if existing().status == 'publicado' || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(landingId) &&
+        isValidLandingPage(incoming()) &&
+        incoming().id == landingId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(landingId) &&
+        isValidLandingPage(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'titulo', 'subtitulo', 'ctaTexto',
+          'referenciaTipo', 'referenciaId', 'status', 'acessos',
+          'leadsCount', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isAdmin() && isValidId(landingId);
+    }
+
+    // Leads (Private PII - Public Create Only with LGPD Consent)
+    match /leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().id == leadId &&
+        incoming().consentimentoLgpd == true &&
+        incoming().status == 'novo' &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'observacoes', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    // Admin Allowlist
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email']) &&
+        isAdmin();
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // Immutable Admin Audit Logs
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

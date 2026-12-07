@@ -1,0 +1,6 @@
+{
+  "name": "Ricardo Tolini — Imóveis",
+  "description": "Plataforma imobiliária editorial em tema claro para Ricardo Tolini (CRECI 122.471-F), com catálogo de imóveis, fichas em vídeo, marca d'água automática, Firebase e painel administrativo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

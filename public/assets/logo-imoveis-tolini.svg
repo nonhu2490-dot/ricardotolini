@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none" role="img" aria-label="Imóveis Tolini — Seu sonho, nosso compromisso">
+  <defs>
+    <linearGradient id="toliniGold" x1="120" y1="20" x2="460" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4AC4B" />
+      <stop offset="35%" stop-color="#F1D57A" />
+      <stop offset="70%" stop-color="#B08732" />
+      <stop offset="100%" stop-color="#8C671E" />
+    </linearGradient>
+    <linearGradient id="toliniGoldFlat" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C89F42" />
+      <stop offset="50%" stop-color="#E7CA6D" />
+      <stop offset="100%" stop-color="#A67E2B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Left Golden Architectural "T" Roof Stem & Diagonal Beam -->
+  <path d="M132 108 L334 22 L334 40 L212 96 L212 168 L178 168 L178 110 L132 128 Z" fill="url(#toliniGold)" />
+
+  <!-- Right Dark Pitched Roof Silhouette with Chimney Notch -->
+  <path d="M334 22 L512 108 L466 108 L452 100 L452 72 L430 62 L430 88 L334 42 L224 95 L224 76 L334 22 Z" fill="#14161A" />
+
+  <!-- Subtle Gold Underside Trim on Right Roof -->
+  <path d="M226 104 L334 52 L490 124 L478 128 L334 62 L226 112 Z" fill="url(#toliniGoldFlat)" />
+
+  <!-- 2x2 Architectural Gold Window Panes -->
+  <g fill="url(#toliniGold)">
+    <rect x="299" y="80" width="18" height="16" rx="1" />
+    <rect x="323" y="80" width="18" height="16" rx="1" />
+    <rect x="299" y="102" width="18" height="16" rx="1" />
+    <rect x="323" y="102" width="18" height="16" rx="1" />
+  </g>
+
+  <!-- "IMÓVEIS" Subtitle -->
+  <text
+    x="358"
+    y="162"
+    text-anchor="middle"
+    fill="#14161A"
+    font-family="'Montserrat', 'Plus Jakarta Sans', 'Manrope', Arial, sans-serif"
+    font-size="33"
+    font-weight="800"
+    letter-spacing="13"
+  >
+    IMÓVEIS
+  </text>
+
+  <!-- Bold "TOLINI" Primary Wordmark -->
+  <text
+    x="320"
+    y="246"
+    text-anchor="middle"
+    fill="#14161A"
+    font-family="'Montserrat', 'Plus Jakarta Sans', 'Manrope', Arial, sans-serif"
+    font-size="92"
+    font-weight="900"
+    letter-spacing="4"
+  >
+    TOLINI
+  </text>
+
+  <!-- Horizontal Gold Hairlines + Slogan -->
+  <rect x="76" y="277" width="52" height="3.5" fill="url(#toliniGoldFlat)" />
+  <text
+    x="320"
+    y="285"
+    text-anchor="middle"
+    fill="#14161A"
+    font-family="'Manrope', 'Plus Jakarta Sans', Arial, sans-serif"
+    font-size="16.5"
+    font-weight="700"
+    letter-spacing="2.4"
+  >
+    SEU SONHO, NOSSO COMPROMISSO
+  </text>
+  <rect x="512" y="277" width="52" height="3.5" fill="url(#toliniGoldFlat)" />
+</svg>
