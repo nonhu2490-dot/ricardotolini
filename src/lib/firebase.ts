@@ -19,8 +19,19 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseJsonConfig from '../../firebase-applet-config.json';
 import type { BrokerConfig, Development, LandingPage, Lead, Property } from '../types/realestate';
+
+const env = import.meta.env || {};
+const firebaseConfig = {
+  apiKey: env.VITE_FIREBASE_API_KEY || firebaseJsonConfig.apiKey,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || firebaseJsonConfig.authDomain,
+  projectId: env.VITE_FIREBASE_PROJECT_ID || firebaseJsonConfig.projectId,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || firebaseJsonConfig.storageBucket,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseJsonConfig.messagingSenderId,
+  appId: env.VITE_FIREBASE_APP_ID || firebaseJsonConfig.appId,
+  firestoreDatabaseId: env.VITE_FIREBASE_DATABASE_ID || firebaseJsonConfig.firestoreDatabaseId,
+};
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -186,8 +197,11 @@ export async function syncLandingToFirestore(lp: LandingPage): Promise<void> {
 export async function submitPublicLeadToFirestore(lead: Lead): Promise<void> {
   const path = `leads/${lead.id}`;
   try {
+    const cleanLead = Object.fromEntries(
+      Object.entries(lead).filter(([, value]) => value !== undefined)
+    );
     await setDoc(doc(db, 'leads', lead.id), {
-      ...lead,
+      ...cleanLead,
       createdAt: serverTimestamp(),
     });
   } catch {

@@ -94,7 +94,9 @@ export async function readEntity<T>(entity: EntityName): Promise<T> {
       if (!match) {
         return getDefaultData<T>(entity);
       }
-      const resp = await fetch(`${match.url}?t=${Date.now()}`, { cache: 'no-store' });
+      const resp = await fetch(`${match.url}?t=${Date.now()}`, {
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       if (!resp.ok) return getDefaultData<T>(entity);
       return (await resp.json()) as T;
     } catch {

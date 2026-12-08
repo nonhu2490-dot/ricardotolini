@@ -48,25 +48,11 @@ export function LeadForm({
     }
 
     setSubmitting(true);
+    const fallbackLeadId = `lead-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     try {
-      const res = await submitLead({
-        nome: nome.trim(),
-        telefone: telefone.trim(),
-        email: email.trim(),
-        mensagem: mensagem.trim(),
-        interesse,
-        referenciaTipo,
-        referenciaId,
-        referenciaTitulo,
-        origem,
-        consentimentoLgpd: true,
-        website,
-      });
-
-      // Mirror to Firestore if available
-      if (res.id) {
-        await submitPublicLeadToFirestore({
-          id: res.id,
+      let savedId = fallbackLeadId;
+      try {
+        const res = await submitLead({
           nome: nome.trim(),
           telefone: telefone.trim(),
           email: email.trim(),
@@ -77,11 +63,33 @@ export function LeadForm({
           referenciaTitulo,
           origem,
           consentimentoLgpd: true,
-          status: 'novo',
-          observacoes: '',
-          createdAt: new Date().toISOString(),
+          website,
         });
+        if (res.id) savedId = res.id;
+      } catch (apiErr) {
+        const msg = apiErr instanceof Error ? apiErr.message : '';
+        if (!msg.includes('BLOB_READ_WRITE_TOKEN') && !msg.includes('503')) {
+          throw apiErr;
+        }
       }
+
+      // Mirror / persist lead directly to Firestore
+      await submitPublicLeadToFirestore({
+        id: savedId,
+        nome: nome.trim(),
+        telefone: telefone.trim(),
+        email: email.trim(),
+        mensagem: mensagem.trim(),
+        interesse,
+        referenciaTipo,
+        referenciaId,
+        referenciaTitulo,
+        origem,
+        consentimentoLgpd: true,
+        status: 'novo',
+        observacoes: '',
+        createdAt: new Date().toISOString(),
+      });
 
       setSent(true);
     } catch (err) {
